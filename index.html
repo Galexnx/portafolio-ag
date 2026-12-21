@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AG. | Alejandro Galeano, Diseñador gráfico y multimedia</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"></head><body>
+<canvas id="fx" aria-hidden="true"></canvas><div class="aurora" aria-hidden="true"><i></i><i></i></div><div id="bar"></div>
+<header><a href="#home" class="logo"><img src="assets/images/logo.png" alt="Logo AG" onerror="this.remove()"><span>Tu logo</span></a>
+<button id="burger" aria-expanded="false" aria-controls="nav">Menú</button>
+<nav id="nav"><a href="#works">Proyectos</a><a href="#skills">Habilidades</a><a href="#process">Proceso</a><a href="#about">Sobre mí</a><a href="#contact">Contacto</a></nav><a class="btn cta" href="#contact">Hablemos</a></header>
+<main>
+<section id="home" class="hero">
+ <p class="pill">Portafolio de <i>Alejandro Galeano</i></p>
+ <h1>Diseño que comunica<br>y conecta marcas</h1>
+ <p class="intro">Diseñador gráfico y multimedia. Transformo conceptos en identidades visuales, experiencias digitales y soluciones creativas.</p>
+ <a class="btn go" href="#works">Ver mis proyectos <span>→</span></a>
+ <div class="deck">
+  <div class="side">
+   <div class="box light"><small>Áreas de trabajo</small><strong>4</strong>Creativo, digital, multimedia y marketing</div>
+   <div class="box light mini"><u></u>Illustrator, Photoshop y Figma</div>
+  </div>
+  <div class="box main"><p class="pill dk">Diseñador gráfico y multimedia</p><h3>Ideas que se vuelven <i>experiencias</i></h3>
+   <div class="shot"><b>AG.</b><img src="assets/images/foto.png" alt="Retrato de Alejandro Galeano" onerror="this.remove()"></div></div>
+  <div class="side"><a class="box neon" href="#contact"><small>Marketing B2B</small><strong>Correos y landing pages</strong>Diseño pensado para el clic<span>→</span></a></div>
+ </div>
+</section>
+<section id="works"><div class="head reveal"><h2>Proyectos</h2><p>Filtra por el tipo de trabajo que te interesa y abre cada caso.</p></div><div id="filters" class="filters" aria-label="Filtrar proyectos"></div><div id="grid" class="grid"></div></section>
+<section id="services"><div class="center reveal"><p class="pill">Servicios</p><h2>Lo que puedo hacer<br>por tu equipo</h2></div><ul class="feats"><li class="glass reveal"><span>✦</span><b>Identidad de marca</b>Logos, sistemas visuales y dirección de arte.</li><li class="glass reveal"><span>✦</span><b>Piezas de campaña</b>Gráficas publicitarias coherentes en cada canal.</li><li class="glass reveal"><span>✦</span><b>Redes sociales</b>Contenido visual pensado para generar interacción.</li><li class="glass reveal"><span>✦</span><b>Email marketing</b>Correos en HubSpot con diseño y jerarquía clara.</li><li class="glass reveal"><span>✦</span><b>Landing pages</b>Páginas y formularios enfocados en una acción.</li><li class="glass reveal"><span>✦</span><b>Diseño editorial</b>Documentos y presentaciones fáciles de leer.</li><li class="glass reveal"><span>✦</span><b>Video y motion</b>Edición y animación básica para contar la idea.</li><li class="glass reveal"><span>✦</span><b>Comunicación B2B</b>Mensajes visuales claros para empresas.</li></ul></section>
+<section id="skills">
+ <div class="head reveal"><h2>Habilidades y herramientas</h2><p>Elige un área y mira qué sé hacer y con qué lo hago.</p></div>
+ <div class="tabs" id="areas"></div>
+ <div class="lab reveal"><div class="orbit" id="orbit"><div class="core" id="core" aria-live="polite"></div></div><div><p class="hint">Toca una habilidad o una herramienta</p><div id="skillList"></div><p id="toolInfo" aria-live="polite"></p></div></div>
+</section>
+<section id="process"><div class="head reveal"><h2>Proceso creativo</h2><p>Cinco etapas para llegar de la necesidad a la entrega.</p></div><div class="road reveal" id="road"></div>
+</section>
+<section id="about" class="me">
+ <div class="head reveal"><h2>Sobre mí</h2><p>La persona detrás de las piezas.</p></div>
+ <div class="bento">
+  <figure class="glass photo reveal"><img src="assets/images/foto.jpg" alt="Retrato de Alejandro Galeano" onerror="this.remove()"><figcaption>Alejandro Galeano</figcaption></figure>
+  <article class="glass intro-card reveal"><h3>Hola, soy Alejandro.</h3><p>Diseñador gráfico y multimedia apasionado por transformar ideas en experiencias visuales. Combino estrategia, comunicación y diseño para desarrollar identidades visuales y contenido digital con propósito.</p><a class="btn" href="#contact">Trabajemos juntos</a></article>
+  <blockquote class="glass quote reveal">Cada decisión visual debe comunicar algo.</blockquote>
+  <div class="glass spec reveal"><h3>Especialidades</h3><ul class="tags"><li>Identidad visual</li><li>Contenido digital</li><li>Comunicación B2B</li><li>Multimedia</li></ul></div>
+ </div>
+</section>
+<section id="contact" class="contact">
+ <h2>¿Tienes un proyecto en mente?</h2><p>Convirtamos las ideas en algo con sentido.</p>
+ <a class="btn" href="mailto:tucorreo@ejemplo.com">Escríbeme</a>
+ <!-- EDITA tu correo y enlaces -->
+ <div class="links"><a href="mailto:tucorreo@ejemplo.com">Correo: tucorreo@ejemplo.com</a><a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a><a href="https://behance.net/" target="_blank" rel="noopener">Behance</a><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></div>
+ <div class="logo foot"><img src="assets/images/logo.png" alt="Logo AG" onerror="this.remove()"><span>Tu logo</span></div>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="mTitle"><button id="close">Cerrar</button><div id="mBody"></div></dialog>
+<script src="js/main.js"></script></body></html>
