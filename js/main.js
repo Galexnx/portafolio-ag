@@ -15,17 +15,31 @@ const projects = cats.map((category, i) => ({
 
 const cover = (p, suffix = '') => `<span class="cover"><b>${p.num}</b><img src="assets/projects/project-${p.num}${suffix}.jpg" alt="${p.name}${suffix}" onerror="this.remove()"></span>`;
 
-$('#grid').innerHTML = projects.map((p, i) => `<button class="work reveal" data-i="${i}">${cover(p)}<h3>${p.name}</h3><small>${p.category}, ${p.year}. No. ${p.num}</small><small>${p.desc}</small></button>`).join('');
+$('#grid').innerHTML = projects.map((p, i) => `<button class="work reveal" data-i="${i}"><span class="cv">${cover(p)}<em class="chip">${p.category}</em><em class="no">${p.num}</em><span class="view">Ver proyecto <i>→</i></span></span><h3>${p.name}</h3><small>${p.desc}</small></button>`).join('');
 
 const modal = $('#modal');
-$('#grid').onclick = e => {
-  const card = e.target.closest('.work'); if (!card) return;
-  const p = projects[card.dataset.i];
-  $('#mBody').innerHTML = `${cover(p)}<h2 id="mTitle">${p.name}</h2><small>${p.category}, ${p.year}</small><div class="gallery">${cover(p,'-a')}${cover(p,'-b')}</div><div class="info">${[['Descripción',p.desc],['Objetivo',p.goal],['Concepto creativo',p.concept],['Solución',p.solution],['Herramientas',p.tools]].map(([t,v]) => `<div><h3>${t}</h3><p>${v}</p></div>`).join('')}</div>`;
-  modal.showModal(); modal.scrollTop = 0;
+let cur = 0;
+const open = i => {
+  cur = (i + projects.length) % projects.length;
+  const p = projects[cur], views = ['', '-a', '-b'];
+  $('#mCount').textContent = `${p.num} / ${String(projects.length).padStart(2, '0')}`;
+  $('#mBody').innerHTML = `<div class="case"><div class="viewer"><div class="stagepic" id="stagepic">${cover(p)}</div><div class="thumbs">${views.map((v, n) => `<button data-v="${v}" aria-pressed="${!n}" aria-label="Imagen ${n + 1}">${cover(p, v)}</button>`).join('')}</div></div>
+  <aside class="meta"><div class="chips"><span class="g">${p.category}</span><span>${p.year}</span><span>No. ${p.num}</span></div><h2 id="mTitle">${p.name}</h2><p class="lead">${p.desc}</p>
+  ${[['Objetivo', p.goal], ['Concepto creativo', p.concept], ['Solución', p.solution], ['Herramientas', p.tools]].map(([t, v]) => `<div class="blk"><small>${t}</small><p>${v}</p></div>`).join('')}</aside></div>`;
+  $('#mBody').scrollTop = 0;
+  if (!modal.open) modal.showModal();
 };
+$('#mBody').onclick = e => {
+  const t = e.target.closest('.thumbs button'); if (!t) return;
+  document.querySelectorAll('.thumbs button').forEach(b => b.setAttribute('aria-pressed', b === t));
+  $('#stagepic').innerHTML = cover(projects[cur], t.dataset.v);
+};
+$('#grid').onclick = e => { const c = e.target.closest('.work'); if (c) open(+c.dataset.i); };
+$('#prev').onclick = () => open(cur - 1);
+$('#next').onclick = () => open(cur + 1);
 $('#close').onclick = () => modal.close();
 modal.onclick = e => { if (e.target === modal) modal.close(); };
+modal.addEventListener('keydown', e => { if (e.key === 'ArrowRight') open(cur + 1); if (e.key === 'ArrowLeft') open(cur - 1); });
 
 // [nombre, categoría, sigla de respaldo, icono devicon]
 const dev = n => `https://cdn.jsdelivr.net/gh/devicons/devicon@2.16.0/icons/${n}.svg`;
@@ -44,34 +58,69 @@ const areas = [
  ['Multimedia','Edición de video,Motion graphics básico,Producción multimedia,Narrativa visual','After Effects,Premiere Pro,Blender'],
  ['Marketing','Contenido digital,HubSpot,Formularios,Landing pages,Análisis de datos,Comunicación visual','HubSpot,WordPress,Microsoft Office']
 ];
-$('#orbit').insertAdjacentHTML('beforeend', tools.map(([n, c, s, icon], i) => {
-  const outer = i < 9, ang = (outer ? i * 40 : (i - 9) * 72 + 20) * Math.PI / 180, r = outer ? 43 : 25;
-  return `<div class="planet" data-n="${n}" title="${n}" style="left:${50 + r * Math.cos(ang)}%;top:${50 + r * Math.sin(ang)}%">${icon ? `<img src="${dev(icon)}" alt="" onerror="this.replaceWith('${s}')">` : `<b>${s}</b>`}<small>${n}</small></div>`;
-}).join(''));
-$('#areas').innerHTML = areas.map((a, i) => `<button data-i="${i}">${a[0]}</button>`).join('');
-const area = i => {
-  const [name, sk, tl] = areas[i], used = tl.split(',');
-  [...$('#areas').children].forEach((b, n) => b.setAttribute('aria-pressed', n == i));
-  document.querySelectorAll('.planet').forEach(p => p.classList.toggle('lit', used.includes(p.dataset.n)));
-  $('#core').textContent = name;
-  $('#skillList').innerHTML = sk.split(',').map((s, n) => `<details name="skill" style="animation-delay:${n * 60}ms"${n ? '' : ' open'}><summary>${s}</summary><p>${info[s]}</p></details>`).join('');
-  $('#toolInfo').textContent = '';
-};
 const info = {
  'Diseño gráfico':'Piezas claras para digital e impreso.','Branding':'Personalidad y voz visual para una marca.','Identidad visual':'Logo, color, tipografía y sus reglas de uso.','Dirección de arte':'Un concepto que une todas las piezas.','Diseño publicitario':'Gráficas de campaña con un mensaje directo.','Diseño editorial':'Composición ordenada para leer con gusto.',
  'Contenido digital':'Piezas adaptadas a cada canal.','Diseño para redes':'Publicaciones pensadas para frenar el scroll.','Landing pages':'Páginas enfocadas en una sola acción.','Comunicación B2B':'Mensajes claros para empresas.','Email marketing':'Correos con jerarquía y llamados visibles.','Diseño de interfaces':'Pantallas ordenadas y fáciles de usar.',
  'Edición de video':'Cortes, ritmo y subtítulos.','Motion graphics básico':'Animaciones sencillas que explican.','Producción multimedia':'Imagen, video y sonido en una pieza.','Narrativa visual':'Una historia con orden e intención.',
  'HubSpot':'Correos y contenidos de campaña.','Formularios':'Captura de datos sin fricción.','Análisis de datos':'Lectura de resultados para ajustar.','Comunicación visual':'Ideas que se entienden de un vistazo.'
 };
-$('#areas').onclick = e => e.target.dataset.i && area(e.target.dataset.i);
-$('#orbit').onclick = e => {
-  const p = e.target.closest('.planet'); if (!p) return;
-  const n = p.dataset.n;
-  if (!p.classList.contains('lit')) area(Math.max(0, areas.findIndex(a => a[2].split(',').includes(n))));
-  document.querySelectorAll('.planet').forEach(x => x.classList.toggle('sel', x === p));
-  $('#toolInfo').textContent = `${n}: lo uso en ${areas.filter(a => a[2].split(',').includes(n)).map(a => a[0].toLowerCase()).join(' y ')}.`;
+
+/* ===== Logos: 1) assets/icons/<slug>.svg (pon aquí el oficial 2026)  2) CDN  3) icono dibujado ===== */
+const tile = (txt, fg, bg) => `<span class="tile" style="background:${bg};color:${fg}">${txt}</span>`;
+const sc = (slug, hex) => `https://cdn.simpleicons.org/${slug}/${hex}`;
+const brand = {
+ 'Photoshop': ['photoshop', tile('Ps', '#31A8FF', '#001E36')],
+ 'Illustrator': ['illustrator', tile('Ai', '#FF9A00', '#330000')],
+ 'After Effects': ['after-effects', tile('Ae', '#D291FF', '#00005B')],
+ 'Premiere Pro': ['premiere-pro', tile('Pr', '#EA77FF', '#00005B')],
+ 'InDesign': ['indesign', tile('Id', '#FF3366', '#49021F')],
+ 'Figma': ['figma', tile('Fg', '#fff', '#292929'), sc('figma', 'F24E1E')],
+ 'Relume': ['relume', tile('R', '#111', '#fff')],
+ 'HubSpot': ['hubspot', tile('Hs', '#fff', '#FF7A59'), sc('hubspot', 'FF7A59')],
+ 'VS Code': ['vscode', tile('VS', '#fff', '#007ACC'), sc('visualstudiocode', '007ACC')],
+ 'GitHub': ['github', tile('GH', '#fff', '#292929'), sc('github', 'FFFFFF')],
+ 'WordPress': ['wordpress', tile('Wp', '#fff', '#21759B'), sc('wordpress', '21759B')],
+ 'Microsoft Office': ['office', '<span class="tile ms"><span></span><span></span><span></span><span></span></span>'],
+ 'Blender': ['blender', tile('Bl', '#fff', '#E87D0D'), sc('blender', 'E87D0D')],
+ 'Herramientas de IA': ['ia', '<span class="tile ai">✦</span>']
 };
-area(0);
+const catOf = n => tools.find(t => t[0] === n)[1];
+const logo = n => `<span class="lg"><img src="assets/icons/${brand[n][0]}.svg" alt="" data-n="${n}"></span>`;
+document.addEventListener('error', e => {
+  const i = e.target; if (i.tagName !== 'IMG' || !i.dataset.n) return;
+  const b = brand[i.dataset.n];
+  if (b[2] && !i.dataset.cdn) { i.dataset.cdn = 1; i.src = b[2]; } else i.outerHTML = b[1];
+}, true);
+const chipT = n => `<span class="tl">${logo(n)}${n}</span>`;
+
+/* ===== Rectángulo único: todas las apps a la vista ===== */
+$('#rcount').textContent = `${tools.length} apps y herramientas`;
+$('#rgrid').innerHTML = tools.map((t, i) => `<div class="app" style="--i:${i}">${logo(t[0])}<b>${t[0]}</b><small>${t[1]}</small></div>`).join('');
+
+/* Habilidades: 4 áreas + dos cintas. Tocar un área resalta sus habilidades */
+const icons = [
+ '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+ '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+ '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+ '<path d="M5 20v-6M12 20V6M19 20v-10"/>'
+];
+const map = {};
+areas.forEach(([n, sk], i) => sk.split(',').forEach(s => (map[s] = map[s] || []).push(i)));
+const skillNames = Object.keys(map);
+const pill = s => `<span class="sp" data-a="${map[s].join(',')}" title="${info[s]}">${s}</span>`;
+const strip = list => { const one = list.map(pill).join(''); return one + one + one + one; };
+const half = Math.ceil(skillNames.length / 2);
+$('#rsk').innerHTML = `<div class="areas">${areas.map(([n, sk], i) => `<button class="acard" data-i="${i}" aria-pressed="false"><span class="ic2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[i]}</svg></span><span><b>${n}</b><small>${sk.split(',').length} habilidades</small></span></button>`).join('')}</div>
+ <div class="mqrow"><div>${strip(skillNames.slice(0, half))}</div></div>
+ <div class="mqrow rev"><div>${strip(skillNames.slice(half))}</div></div>`;
+$('#rsk').onclick = e => {
+  const c = e.target.closest('.acard'); if (!c) return;
+  const on = c.getAttribute('aria-pressed') !== 'true';
+  document.querySelectorAll('.acard').forEach(x => x.setAttribute('aria-pressed', x === c && on));
+  document.querySelectorAll('.sp').forEach(p => p.classList.toggle('dim', on && !p.dataset.a.split(',').includes(c.dataset.i)));
+  document.querySelectorAll('.sp').forEach(p => p.classList.toggle('hit', on && p.dataset.a.split(',').includes(c.dataset.i)));
+};
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target); } }), { threshold: .15 }).observe($('#rack'));
 
 /* ===== Proceso: paneles que se expanden ===== */
 const steps = [
@@ -151,3 +200,47 @@ function draw() {
   if (!still) requestAnimationFrame(draw);
 }
 addEventListener('resize', size); size(); if (!still) draw();
+
+/* Revelado escalonado: cada elemento entra con un pequeño retraso */
+document.querySelectorAll('.reveal').forEach(el => {
+  const i = [...el.parentElement.children].indexOf(el);
+  el.style.setProperty('--d', Math.min(i, 8) * 70 + 'ms');
+});
+
+
+/* Celular: se inclina suavemente siguiendo el cursor */
+const ph = $('.phone');
+if (ph && !still && matchMedia('(hover:hover)').matches) {
+  let tx = 0, ty = 0, cx = 0, cy = 0;
+  addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5) * 18; ty = (e.clientY / innerHeight - .5) * -12; }, { passive: true });
+  (function tilt() {
+    cx += (tx - cx) * .07; cy += (ty - cy) * .07;
+    ph.style.transform = `perspective(1000px) rotateY(${cx.toFixed(2)}deg) rotateX(${cy.toFixed(2)}deg)`;
+    requestAnimationFrame(tilt);
+  })();
+}
+
+/* ===== Contacto: edita tus datos SOLO aquí ===== */
+const CONTACT = {
+  email: 'tucorreo@ejemplo.com',
+  instagram: 'https://instagram.com/tuusuario',
+  behance: 'https://behance.net/tuusuario',
+  github: 'https://github.com/tuusuario'
+};
+document.querySelectorAll('[data-c]').forEach(a => {
+  const v = CONTACT[a.dataset.c];
+  a.href = a.dataset.c === 'email' ? `mailto:${v}` : v;
+  const t = a.querySelector('b'); if (t) t.textContent = v.replace(/^https?:\/\/(www\.)?/, '');
+});
+const ICONS = { instagram: 'instagram', behance: 'behance', github: 'github' };
+document.querySelectorAll('img[data-icon]').forEach(img => {
+  const k = img.dataset.icon;
+  img.src = `https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/${ICONS[k]}.svg`;
+  img.onerror = () => img.replaceWith(k[0].toUpperCase());
+});
+$('#copyBtn').onclick = async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(CONTACT.email); b.textContent = '¡Copiado!'; }
+  catch { b.textContent = CONTACT.email; }
+  setTimeout(() => b.textContent = 'Copiar correo', 2200);
+};
